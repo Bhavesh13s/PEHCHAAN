@@ -55,7 +55,7 @@ export default function Workbench() {
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         block: "start",
       });
-    }, 60);
+    }, window.matchMedia("(min-width: 1024px)").matches ? 650 : 60); // brief pause for the thread transition without feeling sluggish
 
     if (!useAi) return;
 
@@ -168,7 +168,7 @@ export default function Workbench() {
                   }`}
                 />
               </span>
-              <span>{useAi ? "AI assistance on" : "Offline only"}</span>
+              <span>{useAi ? "Use AI when available" : "Offline only"}</span>
             </button>
           </div>
         </header>
@@ -179,7 +179,7 @@ export default function Workbench() {
             className="mx-auto max-w-[1360px] px-5 pb-10 pt-8 sm:px-8 lg:px-10 lg:pb-14 lg:pt-10"
             aria-label="Analyze a message"
           >
-            <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:items-start">
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:items-start [&>*]:min-w-0">
               {/* Left: Editorial Headline + Clean Input */}
               <div>
                 <h1 className="font-editorial text-[2.45rem] font-medium leading-[1.08] tracking-[-0.02em] text-ink sm:text-[3.1rem]">
@@ -257,6 +257,11 @@ export default function Workbench() {
                 </form>
 
                 {/* Understated text-link sample picker — zero box clutter */}
+                {result && (
+                  <p role="status" className="mt-4 border-l-4 border-ink pl-3 font-semibold">
+                    {result.assessment.level === "high" ? "High risk" : result.assessment.level === "medium" ? "Medium risk" : "No strong scam signs found"}. Details are below.
+                  </p>
+                )}
                 <div className="mt-7 border-t border-rule pt-4">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-stone">
                     Sample messages
@@ -412,7 +417,7 @@ export default function Workbench() {
                         <MessageView result={result} playKey={playKey} />
                         <Identifiers result={result} />
                       </div>
-                      <div className="space-y-8">
+                      <div className="order-first space-y-8 lg:order-none">
                         <Verdict result={result} status={aiStatus} />
                         <Reasons result={result} />
                         <AiNotes result={result} />

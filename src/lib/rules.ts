@@ -184,7 +184,7 @@ export const RULES: Rule[] = [
     id: "digital_arrest",
     title: "Police, customs or 'digital arrest' threat",
     why: "No agency arrests people over a call or message, or asks for money to close a case.",
-    weight: 38,
+    weight: 56,
     category: "script",
     critical: true,
     detect: ({ t }) =>
@@ -262,7 +262,28 @@ export const RULES: Rule[] = [
     why: "Nobody genuine will ask you to tell or send them an OTP, PIN or password.",
     weight: 30,
     category: "action",
-    detect: ({ t }) => negatable(OTP_REQUEST_RE, t).hits,
+    // A courier asking for the delivery OTP at the door is normal.
+    detect: ({ t }) => negatable(OTP_REQUEST_RE, t).hits.filter((s) => !/delivery (?:otp|code|pin)/i.test(t.slice(s.start, s.end))),
+  },
+  {
+    id: "pin_to_receive",
+    title: "Asks for your PIN to receive money",
+    why: "A UPI PIN is only needed to send money, never to receive it.",
+    weight: 60,
+    category: "action",
+    critical: true,
+    detect: ({ t }) =>
+      negatable(/(?:enter|type|use|put)[^.\n]{0,30}(?:upi pin|mpin|pin)\b[^.\n]{0,40}(?:receive|get|claim|credit|refund|cashback)|(?:receive|claim|get)[^\n]{0,60}(?:enter|type|use)[^.\n]{0,20}(?:upi pin|mpin)/gi, t).hits,
+  },
+  {
+    id: "code_readback",
+    title: "Asks you to read back a code you received",
+    why: "A code sent to your phone protects your account. A genuine caller does not ask for it.",
+    weight: 56,
+    category: "action",
+    critical: true,
+    detect: ({ t }) =>
+      negatable(/(?:tell|share|send|read|forward|give)\b[^.\n]{0,40}\bcode\b[^.\n]{0,20}(?:you(?:'ve| have)? (?:just )?(?:received|got)|sent to your)/gi, t).hits,
   },
   {
     id: "sensitive_info",

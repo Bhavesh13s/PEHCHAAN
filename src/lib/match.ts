@@ -301,7 +301,7 @@ export function computeDiff(cur: Prepared, old: Prepared): Diff {
     prevPair = [i, j];
   }
   flush();
-  const keptPhrases = [...new Set(runs)].sort((a, b) => b.split(" ").length - a.split(" ").length).slice(0, 6);
+  const keptPhrases = [...new Set(runs)].filter((p) => p.split(" ").length >= 3).sort((a, b) => b.split(" ").length - a.split(" ").length).slice(0, 6);
 
   const sameIds: { label: string; value: string }[] = [];
   const changes: DiffChange[] = [];

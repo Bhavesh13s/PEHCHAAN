@@ -165,3 +165,16 @@ describe("Hindi and Marathi advice phrases", () => {
     expect(r.assessment.advisory.length).toBeGreaterThan(0);
   });
 });
+
+describe("review regressions", () => {
+  const level = (m: string) => analyze(m).assessment.level;
+  it("rates obvious scams High", () => {
+    expect(level("You received cashback of Rs 4,999. Click accept and enter your UPI PIN to receive the money.")).toBe("high");
+    expect(level("I am calling from SBI. Kindly tell the 6 digit code you just received to stop your card blocking.")).toBe("high");
+    expect(level("This is CBI. You are under digital arrest. Join Skype now.")).toBe("high");
+  });
+  it("leaves genuine notices Low", () => {
+    expect(level("Your shipment is out for delivery. Share delivery OTP 4412 with the agent only.")).toBe("low");
+    expect(level("You never need to enter your UPI PIN to receive money.")).toBe("low");
+  });
+});

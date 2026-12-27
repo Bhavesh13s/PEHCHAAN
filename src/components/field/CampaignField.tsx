@@ -136,7 +136,7 @@ export default function CampaignField({ result, playKey, onSelectMatch }: Props)
   const youHex = result ? LEVEL_HEX[result.assessment.level] : "#161618";
 
   return (
-    <figure className="flex h-full flex-col bg-sheet border border-rule">
+    <figure className="min-w-0 flex h-full flex-col bg-sheet border border-rule">
       {/* Quiet top caption */}
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule px-5 py-3">
         <div>
@@ -162,11 +162,11 @@ export default function CampaignField({ result, playKey, onSelectMatch }: Props)
       </figcaption>
 
       {/* Open drafting SVG — zero rectangle clutter */}
-      <div className="relative flex-1 bg-sheet min-h-[290px] sm:min-h-[360px]">
+      <div className="relative flex-1 min-w-0 overflow-x-auto bg-sheet min-h-[290px] sm:min-h-[360px]">
         <svg
           key={playKey}
           viewBox="0 0 880 410"
-          className="h-full w-full select-none"
+          className="min-w-[520px] h-full w-full select-none"
           role="img"
           aria-label={field.summary}
         >
@@ -182,7 +182,7 @@ export default function CampaignField({ result, playKey, onSelectMatch }: Props)
               y={g.y}
               textAnchor="middle"
               fill="#8b857b"
-              fontSize="10"
+              fontSize="12"
               fontWeight="600"
               letterSpacing="1.6"
             >
@@ -208,7 +208,7 @@ export default function CampaignField({ result, playKey, onSelectMatch }: Props)
                 stroke={active ? (th.kind === "identifier" ? "#1e40af" : "#854d0e") : "#d8d2c6"}
                 strokeWidth={active ? 1.8 : 1.05}
                 strokeDasharray={th.kind === "script" ? "4 4" : undefined}
-                opacity={active ? 0.95 : dim ? 0.25 : 0.72}
+                opacity={active ? 0.95 : dim ? 0.55 : 0.85}
               />
             );
           })}
@@ -237,11 +237,11 @@ export default function CampaignField({ result, playKey, onSelectMatch }: Props)
             const b = posOf(th.b);
             const isId = th.kind === "identifier";
             const { d, mid } = curveBetween(a, b, i % 2 === 0 ? 0.12 : -0.12);
-            const label = isId ? edgeText(th) : "Similar script";
+            const label = isId ? edgeText(th) : ""; // legend and dashes already say "similar"
             const active = hover === `report:${th.b}` || (hover?.startsWith("key:") && th.keys.includes(hover.slice(4)));
-            const halfW = Math.min(label.length * 3.1 + 8, 78);
+            const halfW = Math.min(label.length * 4.0 + 12, 114);
             return (
-              <g key={th.id} opacity={hover && !active && hover.startsWith("report:") ? 0.32 : 1}>
+              <g key={th.id} opacity={hover && !active && hover.startsWith("report:") ? 0.5 : 1}>
                 <path
                   d={d}
                   fill="none"
@@ -250,22 +250,22 @@ export default function CampaignField({ result, playKey, onSelectMatch }: Props)
                   strokeDasharray={isId ? undefined : "6 4"}
                   className={isId ? undefined : "edge-draw"}
                 />
-                {i < 3 && (
+                {isId && i < 3 && (
                   <g transform={`translate(${mid.x}, ${mid.y})`}>
                     <rect
                       x={-halfW}
-                      y={-9}
+                      y={-11}
                       width={halfW * 2}
-                      height={18}
+                      height={22}
                       fill="#ffffff"
                       stroke={isId ? "#c7d7fe" : "#e7d39c"}
                       strokeWidth="1"
                     />
                     <text
                       textAnchor="middle"
-                      y="3.5"
+                      y="4"
                       fill={isId ? "#1e40af" : "#854d0e"}
-                      fontSize="9.5"
+                      fontSize="12"
                       fontWeight="600"
                       className="mono"
                     >
@@ -310,7 +310,7 @@ export default function CampaignField({ result, playKey, onSelectMatch }: Props)
               <g
                 key={node.id}
                 transform={`translate(${p.x}, ${p.y})`}
-                opacity={dim ? 0.3 : 1}
+                opacity={dim ? 0.6 : 1}
                 style={{ cursor: "pointer", transition: "opacity 220ms ease" }}
                 role="button"
                 tabIndex={0}
@@ -338,7 +338,7 @@ export default function CampaignField({ result, playKey, onSelectMatch }: Props)
                   y={21}
                   textAnchor="middle"
                   fill={isMatch || isHovered ? "#161618" : "#5e5951"}
-                  fontSize="10.5"
+                  fontSize="13"
                   fontWeight={isMatch || isHovered ? "700" : "500"}
                   className="mono"
                 >
@@ -366,17 +366,17 @@ export default function CampaignField({ result, playKey, onSelectMatch }: Props)
                 strokeWidth="2"
               />
               <rect
-                x={-48}
-                y={-34}
-                width={96}
-                height={18}
+                x={-60}
+                y={-37}
+                width={120}
+                height={22}
                 fill="#161618"
               />
               <text
                 textAnchor="middle"
-                y={-21.5}
+                y={-22}
                 fill="#faf9f5"
-                fontSize="9.5"
+                fontSize="12"
                 fontWeight="600"
                 letterSpacing="0.8"
               >

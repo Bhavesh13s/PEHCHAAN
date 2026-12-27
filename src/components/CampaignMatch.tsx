@@ -169,7 +169,7 @@ function StayedChanged({ result, m }: { result: AnalysisResult; m: MatchItem }) 
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-sm text-stone">No phrase of two or more words kept verbatim.</p>
+            <p className="mt-2 text-sm text-stone">No phrase of three or more words kept verbatim.</p>
           )}
         </div>
 

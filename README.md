@@ -51,8 +51,7 @@ Environment variables (server only, never `NEXT_PUBLIC_`): `LLM_PROVIDER` (`gemi
 ### Deploy on Vercel
 1. Push to a public GitHub repo and import it in Vercel (framework: Next.js, no build overrides).
 2. Add `GEMINI_API_KEY` (or `GROQ_API_KEY` + `LLM_PROVIDER=groq`) and optionally `AI_MODEL` under Project → Settings → Environment Variables.
-3. Deploy. The page is rendered per request because the nonce-based CSP in `src/proxy.ts` needs a fresh nonce.
-4. The repo includes unused starter files (`src/db`, `drizzle.config.json`) from the template. Pehchaan does not use a database, and `/api/health` returns `{ "ok": true, "mode": "stateless" }` so Vercel builds cleanly without `DATABASE_URL`.
+3. Deploy. The page is rendered per request because the nonce-based CSP in `src/proxy.ts` needs a fresh nonce. Pehchaan is completely stateless — no database is required, and `/api/health` returns `{ "ok": true, "mode": "stateless" }`.
 
 ## Architecture
 
@@ -69,7 +68,7 @@ Environment variables (server only, never `NEXT_PUBLIC_`): `LLM_PROVIDER` (`gemi
  browser merges: level = max(rules, AI). AI can add evidence, never lower risk.
  any failure ─► offline result, labelled "Offline analysis"
 
- field data (src/lib/field.ts) ─► curved-Bezier SVG Campaign Thread Map (hover-synced)
+ field data (src/lib/field.ts) ─► SVG campaign thread map (hover-synced)
 ```
 
 ## How scoring works
@@ -111,8 +110,8 @@ Keyboard operable with visible focus, generous touch targets, and clear editoria
 Verified locally on the final editorial build:
 - `npm run typecheck` — passed (0 errors)
 - `npm run lint` — passed (0 errors)
-- `npm test` — 26/26 passed (`tests/core.test.ts`, `tests/ai.test.ts`)
-- `npm run evaluate -- eval/dev-set.json` — 15 of 15 scams caught (8 rated High), 0 of 12 genuine alerts flagged *(builder-written dev set, not a held-out evaluation)*
+- `npm test` — 28/28 passed (`tests/core.test.ts`, `tests/ai.test.ts`)
+- `npm run evaluate -- eval/dev-set.json` — 15 of 15 scams caught (9 rated High), 0 of 12 genuine alerts flagged *(builder-written dev set, not a held-out evaluation)*
 - `npm run build` — passed (Next.js 16.4.6 Turbopack, zero errors)
 
 Not yet verified: live Gemini/Groq API call with a real key, friend-written held-out evaluation set, and final multi-viewport manual pass.
@@ -123,8 +122,9 @@ Record only what actually happened. Gaps for the team are marked **[TEAM TO FILL
 
 | Step | Tool | What happened |
 |---|---|---|
-| Plan, architecture, all code, tests, README, deck script | An AI coding assistant working in a sandbox with file and shell tools | Built from the written build prompt plus review notes (build the thread field with a 2D fallback, Next.js-compatible CSP, configurable model name, Hindi/Marathi rules and seeds, AA-safe shades, no logging of message text). Chose to ship the 3D field as a lazy upgrade over a shared 2D-capable data model. |
+| Plan, architecture, all code, tests, README, deck script | An AI coding assistant working in a sandbox with file and shell tools | Built from the written build prompt plus review notes (build the thread field with a 2D fallback, Next.js-compatible CSP, configurable model name, Hindi/Marathi rules and seeds, AA-safe shades, no logging of message text). The thread map shipped as 2D SVG; there is no 3D. |
 | Main prompts | Build prompt "Pehchaan, a scam evidence analyzer (PS 02)" and the review notes | **[TEAM TO FILL: paste the prompts you used, with dates]** |
 | Model lookup | Web search | Google had deprecated several Gemini model IDs, so the model name was made an environment variable with a non-deprecated default. |
 | Screenshot checks | Headless Chromium via Playwright | Found and fixed: Analyze button below the fold on 1440×900; a Hindi "OTP शेयर न करें" advice phrase flagged as an OTP request (negation after the verb); `bit.ly` not recognised as a shortened link. |
+| Review & polish pass | AI assistants | Redesigned UI into Warm Editorial dossier (zero orange, serif + sans + mono, curved-Bezier SVG map), added `pin_to_receive` and `code_readback` rules, raised `digital_arrest` to High, added delivery-OTP exception, widened SVG label boxes, cut desktop scroll delay (`2600ms → 650ms`), removed unused 3D/DB code, rebuilt PPTX deck with real screenshots. |
 | Human review, held-out evaluation, real-device testing | **[TEAM TO FILL]** | Not done by the assistant. |
