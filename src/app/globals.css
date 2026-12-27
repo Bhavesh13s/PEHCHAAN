@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Warm Editorial / Swiss Investigative Dossier */
+  --color-paper: #faf9f5;
+  --color-paper2: #f2f0e9;
+  --color-sheet: #ffffff;
+  --color-rule: #e2ddd2;
+  --color-rule-strong: #c9c2b4;
+  --color-ink: #161618;
+  --color-slate: #4f4b46;
+  --color-stone: #6e6860;
+
+  /* Restrained institutional & forensic semantic tones (zero orange, zero neon) */
+  --color-cobalt: #1e40af;
+  --color-cobalt-soft: #eff4ff;
+  --color-crimson: #9f1239;
+  --color-crimson-soft: #fff1f2;
+  --color-bronze: #854d0e;
+  --color-bronze-soft: #fefce8;
+  --color-pine: #065f46;
+  --color-pine-soft: #ecfdf5;
+
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-anek-latin), var(--font-anek-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  color-scheme: light;
+}
+
+body {
+  min-width: 320px;
+  overflow-x: hidden;
+  background-color: var(--color-paper);
+}
+
+/* Devanagari needs taller line height so matras are never clipped. */
+:lang(hi),
+:lang(mr),
+.deva {
+  line-height: 1.85;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 2px;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+}
+
+/* Highlight spans inside the inspected plain-text message */
+.hl-entity {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: #e8efff;
+  border-bottom: 1.5px solid var(--color-cobalt);
+  padding: 1px 3px;
+  overflow-wrap: anywhere;
+  color: #172554;
+}
+.hl-org {
+  border-bottom: 1.5px dotted var(--color-stone);
+  padding: 0 1px;
+}
+.hl-rule-high {
+  background: #fde8ec;
+  box-shadow: inset 0 -1.5px 0 var(--color-crimson);
+  padding: 1px 2px;
+}
+.hl-rule-medium {
+  background: #fcf3cf;
+  box-shadow: inset 0 -1.5px 0 var(--color-bronze);
+  padding: 1px 2px;
+}
+.hl-rule-low {
+  background: #eceae4;
+  box-shadow: inset 0 -1.5px 0 var(--color-stone);
+  padding: 1px 2px;
+}
+.hl-active {
+  outline: 1.5px solid var(--color-ink);
+  outline-offset: 1px;
+  background-color: #fde68a;
+  color: #161618;
+}
+.hl-ignored {
+  text-decoration: underline dotted var(--color-stone);
+  text-underline-offset: 4px;
+  color: var(--color-slate);
+}
+
+/* Subtle editorial motion — strictly on user Analyze action */
+@keyframes scan-ink {
+  from { transform: translateY(0); opacity: 0.7; }
+  to { transform: translateY(var(--scan-h, 220px)); opacity: 0; }
+}
+@keyframes dossier-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes draw-line {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes snap-ghost {
+  0% { opacity: 0.65; }
+  55% { opacity: 0.65; }
+  100% { opacity: 0.14; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.scan-line {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1.5px;
+  background: var(--color-cobalt);
+  animation: scan-ink 0.8s ease-out forwards;
+  pointer-events: none;
+}
+.dossier-in {
+  animation: dossier-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.edge-draw {
+  animation: draw-line 2.2s linear infinite;
+}
+.edge-snap {
+  animation: snap-ghost 1.4s ease-out forwards;
+}
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-line { display: none; }
+  .dossier-in, .edge-draw, .edge-snap { animation: none; }
+  .spin { animation-duration: 3s; }
+  html { scroll-behavior: auto; }
+}
+
+.sr-only-list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
