@@ -14,7 +14,7 @@ export interface LlmProvider {
   complete(req: LlmRequest): Promise<string>;
 }
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
+const DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest";
 const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
 
 class ProviderHttpError extends Error {}

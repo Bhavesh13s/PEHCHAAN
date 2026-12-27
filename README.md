@@ -36,7 +36,7 @@ Damage Control (the "what to do now" checklist) is supporting UX, not a second s
 
 ```bash
 npm install
-cp .env.example .env     # optional: add a Gemini or Groq key
+cp .env.example .env.local
 npm run dev              # http://localhost:3000
 npm test                 # unit tests
 npm run lint && npx tsc --noEmit && npm run build
@@ -46,11 +46,17 @@ npm run deck             # regenerates docs/Pehchaan-deck.pptx
 
 Without a key the app works fully offline and labels results **Offline analysis**.
 
-Environment variables (server only, never `NEXT_PUBLIC_`): `LLM_PROVIDER` (`gemini` or `groq`), `GEMINI_API_KEY`, `GROQ_API_KEY`, `AI_MODEL`. Providers retire model IDs often, so the model name is configurable. Defaults are `gemini-2.5-flash-lite` and `llama-3.3-70b-versatile`: **check the provider's current model list before a demo**.
+Add your Gemini key to `.env.local`:
+
+```env
+GEMINI_API_KEY=your_actual_gemini_key
+```
+
+The key is server-only and must never use a `NEXT_PUBLIC_` prefix. The app uses `gemini-flash-lite-latest` by default. Provider variables are optional and only needed to change to another provider or model.
 
 ### Deploy on Vercel
 1. Push to a public GitHub repo and import it in Vercel (framework: Next.js, no build overrides).
-2. Add `GEMINI_API_KEY` (or `GROQ_API_KEY` + `LLM_PROVIDER=groq`) and optionally `AI_MODEL` under Project → Settings → Environment Variables.
+2. Add `GEMINI_API_KEY` under Project → Settings → Environment Variables.
 3. Deploy. The page is rendered per request because the nonce-based CSP in `src/proxy.ts` needs a fresh nonce. Pehchaan is completely stateless — no database is required, and `/api/health` returns `{ "ok": true, "mode": "stateless" }`.
 
 ## Architecture
