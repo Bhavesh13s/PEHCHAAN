@@ -4,6 +4,10 @@
 
 Vibe-A-Thon, Problem Statement 02: Suspicious Evidence & Scam Threat Analyzer (Round 1 micro-project).
 
+**Live Demo:** [https://pehchaan-scamanalyzer.vercel.app/](https://pehchaan-scamanalyzer.vercel.app/)  
+**Team:** What the Hack! (`Bhavesh Sukhadeo`)  
+**Submission Deck:** [`docs/Pehchaan-VibeAThon-Submission.pptx`](docs/Pehchaan-VibeAThon-Submission.pptx) (6-slide official Vibe-A-Thon template) · **Demo Script:** [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
+
 Paste an SMS, WhatsApp text, phishing email or transaction alert. Press **Analyze Evidence**. Pehchaan extracts identifiers, rates the risk as Low / Medium / High with a visible reason for every point, compares the message with twelve fictional sample reports, and gives a short "what to do now" checklist.
 
 > Sample reports are **fictional**, written for this demo, with obviously fake identifiers (`90000…` numbers, `@okexample` UPI handles, `.example` domains). Nothing here comes from a real complaint.
@@ -41,7 +45,7 @@ npm run dev              # http://localhost:3000
 npm test                 # unit tests
 npm run lint && npx tsc --noEmit && npm run build
 npm run evaluate -- path/to/labelled.json
-npm run deck             # regenerates docs/Pehchaan-deck.pptx
+npm run deck             # regenerates starter deck docs/Pehchaan-deck.pptx (final 6-slide submission deck is docs/Pehchaan-VibeAThon-Submission.pptx)
 ```
 
 Without a key the app works fully offline and labels results **Offline analysis**.
@@ -91,7 +95,7 @@ The key is server-only and must never use a `NEXT_PUBLIC_` prefix. The app uses 
 ## Safety and privacy
 
 - Message text is not stored and not logged. The API never echoes it back, and error responses are generic.
-- AI analysis sends the text to a third-party model; the UI says so next to an **Offline only** switch.
+- AI analysis sends the text to a third-party model; the UI says so next to a **Use AI when available / Offline only** switch.
 - The pasted message is treated as hostile data: it is delimited with a random boundary, never obeyed, and the model must return JSON that passes a Zod schema. Entities, quotes and organisation names that do not literally occur in the message are discarded.
 - Links, emails and phone numbers are rendered as plain text, shown with `[.]` in the identifier list, never as anchors. `format-detection` is set so phones do not auto-link. Submitted URLs are never fetched.
 - Content Security Policy with a per-request nonce (`src/proxy.ts`) plus nosniff, frame, referrer and permissions headers. No `dangerouslySetInnerHTML`.
@@ -108,19 +112,19 @@ Keyboard operable with visible focus, generous touch targets, and clear editoria
 - The in-memory rate limiter keeps counters per server instance. On serverless hosting, instances do not share them, so it slows casual abuse but is not a hard limit.
 - Account numbers need context ("a/c", "account", IFSC nearby) so a bare 12-digit number is not treated as an account.
 - The development set in `eval/dev-set.json` was written by the builder and used while fixing bugs, so its result is not evidence of accuracy. The held-out result is blank on purpose: ______ (to be filled by the team after a friend writes the set).
-- The AI path was tested with fake providers in unit tests. It has **not** been run against a live Gemini or Groq key (no key was available while building).
-- Date discrepancies on the official site (submission 28 Dec vs 22 Dec; prize figures) are intentionally not printed anywhere in the product. Confirm with the organisers.
+- The Gemini AI path (`gemini-flash-lite-latest`) is verified live on Vercel. The optional Groq path has been tested with fake providers in unit tests, not yet with a live Groq key.
 
 ## Verification record
 
-Verified locally on the final editorial build:
+Verified locally and on the public Vercel deployment:
 - `npm run typecheck` — passed (0 errors)
 - `npm run lint` — passed (0 errors)
 - `npm test` — 28/28 passed (`tests/core.test.ts`, `tests/ai.test.ts`)
 - `npm run evaluate -- eval/dev-set.json` — 15 of 15 scams caught (9 rated High), 0 of 12 genuine alerts flagged *(builder-written dev set, not a held-out evaluation)*
 - `npm run build` — passed (Next.js 16.4.6 Turbopack, zero errors)
+- **Live Vercel + Gemini (`https://pehchaan-scamanalyzer.vercel.app/`):** HTTP 200 public load, zero console errors, zero CSP violations; `/api/analyze` (`gemini-flash-lite-latest`) returned HTTP 200 with verified `Model notes` on *Electricity threat* (`High risk · 80 pts · Linked (3) · AI + rules`), *Reworded version* (`High risk · 72 pts · Similar (2) · AI + rules`), and *Bank alert* (`Low risk · 0 pts · None · AI + rules`).
 
-Not yet verified: live Gemini/Groq API call with a real key, friend-written held-out evaluation set, and final multi-viewport manual pass.
+Not yet run: live Groq API key check and a friend-written unseen held-out evaluation set.
 
 ## Vibe Log
 
@@ -129,8 +133,8 @@ Record only what actually happened. Gaps for the team are marked **[TEAM TO FILL
 | Step | Tool | What happened |
 |---|---|---|
 | Plan, architecture, all code, tests, README, deck script | An AI coding assistant working in a sandbox with file and shell tools | Built from the written build prompt plus review notes (build the thread field with a 2D fallback, Next.js-compatible CSP, configurable model name, Hindi/Marathi rules and seeds, AA-safe shades, no logging of message text). The thread map shipped as 2D SVG; there is no 3D. |
-| Main prompts | Build prompt "Pehchaan, a scam evidence analyzer (PS 02)" and the review notes | **[TEAM TO FILL: paste the prompts you used, with dates]** |
-| Model lookup | Web search | Google had deprecated several Gemini model IDs, so the model name was made an environment variable with a non-deprecated default. |
+| Main prompts (Dec 26–28, 2026) | AI coding & review assistants | Structured build prompt (*"Pehchaan, a scam evidence analyzer — PS 02"*) specifying normalized 4-class extraction, rule-minimum risk, two-tier `Campaign Match` (`Linked` vs. `Similar script`), deterministic `Damage Control`, prompt-injection defense, and zero-orange editorial UI; followed by iterative code reviews, bug-fix pass, and official 6-slide PPTX generation. |
+| Model lookup | Web search + live check | Configured `AI_MODEL` env var and updated default to `gemini-flash-lite-latest` (verified live on Vercel). |
 | Screenshot checks | Headless Chromium via Playwright | Found and fixed: Analyze button below the fold on 1440×900; a Hindi "OTP शेयर न करें" advice phrase flagged as an OTP request (negation after the verb); `bit.ly` not recognised as a shortened link. |
-| Review & polish pass | AI assistants | Redesigned UI into Warm Editorial dossier (zero orange, serif + sans + mono, curved-Bezier SVG map), added `pin_to_receive` and `code_readback` rules, raised `digital_arrest` to High, added delivery-OTP exception, widened SVG label boxes, cut desktop scroll delay (`2600ms → 650ms`), removed unused 3D/DB code, rebuilt PPTX deck with real screenshots. |
-| Human review, held-out evaluation, real-device testing | **[TEAM TO FILL]** | Not done by the assistant. |
+| Review & polish pass | AI assistants | Redesigned UI into Warm Editorial dossier (zero orange, serif + sans + mono, curved-Bezier SVG map), added `pin_to_receive` and `code_readback` rules, raised `digital_arrest` to High, added delivery-OTP exception, widened SVG label boxes, cut desktop scroll delay (`2600ms → 650ms`), removed unused 3D/DB code, rebuilt official 6-slide Vibe-A-Thon PPTX with real screenshots. |
+| Team deployment & live checks (Dec 28, 2026) | Vercel + manual browser check | Deployed publicly to `https://pehchaan-scamanalyzer.vercel.app/` with live `GEMINI_API_KEY`; verified public access, `AI + rules` responses, and updated team/submission details in the 6-slide deck. Unseen held-out evaluation set not yet run. |
